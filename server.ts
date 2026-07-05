@@ -4,21 +4,21 @@ import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import { DbStore } from './src/db/dbStore.js';
 import { ParsedResume, AssessmentState } from './src/types.js';
-import { 
-  parseAndScreenResume, 
-  matchCandidateProfile, 
-  generateCodingQuestion, 
-  evaluateCodingSubmission, 
-  generateInterviewQuestions, 
-  evaluateInterviewAnswers, 
-  evaluateCommunicationSkill 
+import {
+  parseAndScreenResume,
+  matchCandidateProfile,
+  generateCodingQuestion,
+  evaluateCodingSubmission,
+  generateInterviewQuestions,
+  evaluateInterviewAnswers,
+  evaluateCommunicationSkill
 } from './src/services/aiService.js';
 
 dotenv.config();
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '10mb' }));
 
@@ -28,7 +28,7 @@ async function startServer() {
     if (!authHeader) return null;
     const token = authHeader.split(' ')[1];
     if (!token) return null;
-    
+
     const db = DbStore.get();
     return db.users.find(u => u.id === token) || null;
   };
@@ -263,7 +263,7 @@ async function startServer() {
       if (cIdx !== -1) {
         database.candidates[cIdx].status = status;
       }
-      
+
       // Update associated applications to reflect shortlist/reject
       database.applications.forEach(app => {
         if (app.candidateId === candidateId) {
@@ -321,7 +321,7 @@ async function startServer() {
         const existingApp = db.applications.find(a => a.jobId === jobId && a.candidateId === activeCandidateId);
         if (!existingApp) {
           const matching = await matchCandidateProfile(evaluation.parsed, jobDesc);
-          
+
           const newApp = {
             id: 'a-' + Math.random().toString(36).substr(2, 6),
             jobId,
